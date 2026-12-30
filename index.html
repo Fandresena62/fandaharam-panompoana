@@ -220,7 +220,7 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 </div>
 <div id="io">
   <textarea id="ta" placeholder="Eto no miseho ny angona rehetra. Adikao hotehirizina, na apetaho eto ny angona taloha dia tsindrio ‘Ampiasao’."></textarea>
-  <div class="tools"><button id="exp">Haka ny angona</button><button id="imp">Ampiasao</button></div>
+  <div class="tools"><button id="exp">Haka ny angona</button><button id="dljson">⬇ Misintona kopia</button><button id="imp">Ampiasao</button></div>
 </div>
 <div id="dash"></div>
 <div class="stage" id="stage"><div id="sheet"></div></div>
@@ -283,9 +283,9 @@ function saveBro(id,n,p){
   if(!n)return "Soraty ny anaran’ny rahalahy.";
   var dupl=S.cfg.bro.some(function(x){return x.id!=id&&x.n.trim().toLowerCase()==n.toLowerCase()});
   if(dupl)return "Efa ao amin’ny lisitra io anarana io.";
-  var b=id&&bro(id);
+  var before=JSON.stringify(S),b=id&&bro(id);
   if(b){b.n=n;b.p=p}else S.cfg.bro.push({id:uid("b"),n:n,p:p});
-  save();return "";
+  if(!save()){S=JSON.parse(before);return "Tsy voatahiry ny fanovana: mety feno ny fitahirizana. Tsy niova ny angona teo aloha; ataovy aloha ny export.";}return "";
 }
 function delBro(id){
   S.cfg.bro=S.cfg.bro.filter(function(x){return x.id!=id});
@@ -296,10 +296,10 @@ function saveFz(o){
   o.n=String(o.n||"").trim();o.l=String(o.l||"").trim();o.h=String(o.h||"").trim();o.g=String(o.g||"").trim();
   if(!o.n)return "Soraty ny anaran’ny faritany.";
   o.w=+o.w;o.f=o.f?1:0;if(!(o.w>=0&&o.w<=6))return "Fidio ny andro.";
-  var z=o.id&&fzOf(o.id);
+  var before=JSON.stringify(S),z=o.id&&fzOf(o.id);
   if(z){z.n=o.n;z.w=o.w;z.g=o.g;z.h=o.h;z.l=o.l;z.b=o.b;z.f=o.f}
   else S.cfg.fz.push({id:uid("z"),n:o.n,w:o.w,g:o.g,h:o.h,l:o.l,b:o.b,f:o.f});
-  save();return "";
+  if(!save()){S=JSON.parse(before);return "Tsy voatahiry ny fanovana: mety feno ny fitahirizana. Tsy niova ny angona teo aloha; ataovy aloha ny export.";}return "";
 }
 function delFz(id){S.cfg.fz=S.cfg.fz.filter(function(x){return x.id!=id});save()}
 
@@ -350,6 +350,7 @@ function zoneCell(d,r,ri,v){
   return '<div class="tsw"><span class="tn">'+esc(v||"")+'</span><select class="ms" data-k="z" data-r="'+ri+'" aria-label="Faritany">'+o+'</select></div>';
 }
 function setZone(d,r,v){
+  snap();
   var fc=ci(d,"faritany"),tc=ci(d,"toerana fihaonana"),oc=ci(d,"ora");if(fc<0)return;
   if(v=="__cur__"||v=="__none__"){render();return}
   if(v=="__other__"){var x=prompt("Soraty ny anaran’ny faritany:",r.c[fc]||"");if(x===null){render();return}r.c[fc]=x.trim();delete r.z}
@@ -497,6 +498,7 @@ function fzForm(){
 }
 function renderDash(){
   var t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),u=upcoming(),h="";
+  if(storageWarning)h+='<section class="card" style="border-color:#b33b35;color:#9b302b"><b>Fampitandremana:</b> Tsy azo antoka fa voatahiry ny fanovana farany. Misintona kopia JSON ary jereo ny toerana fitahirizana.</section>';
   h+='<header><h1>'+TITLE+'</h1><p>'+CONG+'</p><p>'+DN[td.getDay()]+' '+td.getDate()+' '+MG[td.getMonth()]+' '+td.getFullYear()+'</p></header>';
   /* fanompoana manaraka */
   h+='<section class="card"><h2>Fanompoana manaraka</h2>';
@@ -581,6 +583,7 @@ function setView(v){
   if(v=="dash")renderDash();else render();
   if(window.scrollTo)window.scrollTo(0,0);
 }
+document.addEventListener("focusin",function(e){var t=e.target;if(t.classList&&t.classList.contains("e")){snap();}});
 document.addEventListener("input",function(e){
   var t=e.target;if(!t.classList||!t.classList.contains("e"))return;
   var v=t.innerText.replace(/\u00a0/g," ");if(!v.trim())v="";
@@ -595,7 +598,7 @@ document.addEventListener("change",function(e){
   var lc=ci(d,"mpitarika");if(lc<0)return;
   var v=t.value;
   if(v=="__other__"){var x=prompt("Soraty ny anaran’ny mpitarika:",r.c[lc]||"");if(x===null){render();return}v=x.trim()}
-  r.c[lc]=v;save();render();
+  snap();r.c[lc]=v;save();render();
 });
 document.addEventListener("focusout",function(e){var t=e.target;if(t.classList&&t.classList.contains("e")){
   if(t.dataset.c!==undefined&&D().cols[+t.dataset.c]!==undefined&&D().cols[+t.dataset.c].trim().toLowerCase()=="andro"||t.dataset.h!==undefined)render();}});
@@ -607,12 +610,12 @@ document.addEventListener("click",function(e){
   if(a.v){setView(a.v);return}
   if(a.a){act(a.a,a.id);return}
   var d;
-  if(a.ar!==undefined){d=D();var i2=+a.ar,src=d.rows[i2],ac=ci(d,"andro"),ao=ci(d,"ora");d.rows.splice(i2+1,0,{c:d.cols.map(function(_,j){return (j==0||j==ac||j==ao)?(src.c[j]||""):""}),s:src.s?1:0});save();render()}
+  if(a.ar!==undefined){snap();d=D();var i2=+a.ar,src=d.rows[i2],ac=ci(d,"andro"),ao=ci(d,"ora");d.rows.splice(i2+1,0,{c:d.cols.map(function(_,j){return (j==0||j==ac||j==ao)?(src.c[j]||""):""}),s:src.s?1:0});save();render()}
   else if(a.dr!==undefined){snap();d=D();d.rows.splice(+a.dr,1);save();render();toast("Voafafa ny andalana.","↶ Hanafoana",undo)}
-  else if(a.sr!==undefined){d=D();d.rows[+a.sr].s=d.rows[+a.sr].s?0:1;save();render()}
+  else if(a.sr!==undefined){snap();d=D();d.rows[+a.sr].s=d.rows[+a.sr].s?0:1;save();render()}
   else if(a.dc!==undefined){d=D();if(d.cols.length>1){snap();var i=+a.dc;d.cols.splice(i,1);d.rows.forEach(function(r){r.c.splice(i,1)});save();render();toast("Voafafa ny tsanganana.","↶ Hanafoana",undo)}}
-  else if(b.id=="ar"){d=D();d.rows.push({c:d.cols.map(function(){return ""}),s:0});save();render()}
-  else if(b.id=="ac"){d=D();d.cols.push("Tsanganana vaovao");d.rows.forEach(function(r){r.c.push("")});save();render()}
+  else if(b.id=="ar"){snap();d=D();d.rows.push({c:d.cols.map(function(){return ""}),s:0});save();render()}
+  else if(b.id=="ac"){snap();d=D();d.cols.push("Tsanganana vaovao");d.rows.forEach(function(r){r.c.push("")});save();render()}
   else if(b.id=="undo"){undo()}
   else if(b.id=="aa"){snap();var n=autoAssign();if(!n)UN.pop();render();if(n)toast("Voatendry ny mpitarika ("+n+" andalana).","↶ Hanafoana",undo);else toast("Tsy misy andalana foana azo vatsiana.")}
   else if(b.id=="rs"){
@@ -628,13 +631,20 @@ document.getElementById("rot").onclick=function(){rotated=!rotated;this.setAttri
 document.getElementById("thm").onclick=function(){var k=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",k);document.documentElement.setAttribute("data-theme",k?"dark":"light")};
 document.getElementById("iob").onclick=function(){var p=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",p);document.getElementById("io").style.display=p?"block":"none"};
 document.getElementById("exp").onclick=function(){var t=document.getElementById("ta");t.value=JSON.stringify(S);t.focus();t.select()};
+document.getElementById("dljson").onclick=function(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="fandaharam-panompoana-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+};
 document.getElementById("imp").onclick=function(){
   try{
     var o=JSON.parse(document.getElementById("ta").value);
     if(!o||!o.m||typeof o.m!=="object"||!o.cfg||!Array.isArray(o.cfg.bro)||!Array.isArray(o.cfg.fz))throw new Error("structure");
     if(!confirm("Hampiditra angona vaovao ve? Ny angona misy ankehitriny dia hatao kopia fiarovana aloha."))return;
-    var previous=localStorage.getItem("fp2");if(previous)localStorage.setItem("fp2-backup",previous);
-    S=o;ensure();if(!save())throw new Error("storage");fm=null;setView(view);document.getElementById("ta").value="Vita ny fampidirana. Voatahiry ny kopia fiarovana teo aloha.";
+    var previousState=S,previous=localStorage.getItem("fp2");
+    if(previous)localStorage.setItem("fp2-backup",previous);
+    S=o;ensure();if(!save()){S=previousState;throw new Error("storage");}fm=null;setView(view);document.getElementById("ta").value="Vita ny fampidirana. Voatahiry ny kopia fiarovana teo aloha.";
   }catch(e){document.getElementById("ta").value="Tsy mety na tsy feno ny angona napetraka. Tsy nosoloina ny angona teo aloha.";}
 };
 
