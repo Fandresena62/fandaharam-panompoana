@@ -313,6 +313,7 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 .sortie-entry .se-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--head);font-weight:750}
 .sortie-entry .se-line{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:13px}.sortie-entry .se-line span{color:var(--mut)}
 .sortie-back{margin:0 0 12px;border:0;border-radius:10px;padding:9px 13px;background:#eef1f7;color:#233c5e;font-weight:700;cursor:pointer}
+.backup-status{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--card);margin:12px 0}.backup-status .bs-icon{font-size:25px}.backup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.backup-actions button{border:0;border-radius:10px;padding:10px 14px;background:#263f80;color:#fff;font-weight:750;cursor:pointer}.backup-actions button.secondary{background:#edf1f7;color:#243b5c}
 </style>
 </head>
 <body data-v="dash">
@@ -665,6 +666,7 @@ function renderDash(){
     '<button class="dash-link" data-page="monthly"><span class="dl-icon">📊</span><strong>Tatitra isam-bolana</strong><small>Fizaran’ny fitarihana sy fanamarinana</small><span class="dl-go">Hijery tatitra →</span></button>'+
     '<button class="dash-link" data-page="archives"><span class="dl-icon">🗂</span><strong>Fandaharana isam-bolana</strong><small>Volana rehetra efa voatahiry, sokafana tsirairay</small><span class="dl-go">Hijery ireo volana →</span></button>'+
     '<button class="dash-link" data-page="sorties"><span class="dl-icon">📍</span><strong>Tantaran’ny Sortie</strong><small>Toerana sy datin’ny sortie isam-bolana</small><span class="dl-go">Hijery ny tantara →</span></button>'+
+    '<button class="dash-link" data-page="backup"><span class="dl-icon">🛡️</span><strong>Sauvegarde sy fiarovana</strong><small>Misintona kopia fiarovana ny angona</small><span class="dl-go">Hijery ny fiarovana →</span></button>'+
     '<button class="dash-link" data-page="annual"><span class="dl-icon">📈</span><strong>Tatitra isan-taona</strong><small>Famintinana ny taona sy CSV / PDF</small><span class="dl-go">Hijery tatitra →</span></button>'+
     '<button class="dash-link" data-page="territories"><span class="dl-icon">📍</span><strong>Faritany</strong><small>'+S.cfg.fz.length+' faritany voafaritra</small><span class="dl-go">Hitantana →</span></button>'+
     '<button class="dash-link" data-page="brothers"><span class="dl-icon">👥</span><strong>Rahalahy afaka mitarika</strong><small>'+S.cfg.bro.length+' rahalahy ao anaty lisitra</small><span class="dl-go">Hitantana →</span></button>'+ '</div>';
@@ -736,6 +738,13 @@ function renderDash(){
     h+='<div class="sortie-history-grid">'+sortieKeys.map(function(k){var pp=k.split("-"),yy=+pp[0],mm=+pp[1]-1,rows=S.m[k].rows.filter(function(r){return !!r.s});return '<button class="sortie-month-card" data-sortie-month="'+k+'"><span class="ma-icon">📍</span><b>'+esc(MG[mm]||k)+' '+yy+'</b><small>'+rows.length+' sortie voarakitra</small><strong class="ma-open">Hijery ny toerana →</strong></button>'}).join("")+'</div>';
   }
   h+='</section>';
+  /* fiarovana sy sauvegarde */
+  var backupRaw=null,backupExists=false;
+  try{backupRaw=localStorage.getItem("fp2-backup");backupExists=!!backupRaw}catch(be){}
+  h+='<section class="card" id="backupSafety"><div class="hd"><h2>Sauvegarde sy fiarovana</h2><span class="cd">Angona eo amin’ity fitaovana ity</span></div>'+
+    '<div class="backup-status"><span class="bs-icon">🛡️</span><div><b>Voatahiry ho azy ao amin’ity navigateur ity</b><p class="mut" style="margin:5px 0 0">Misy kopia farany teo aloha '+(backupExists?'voatahiry ho fiarovana fanampiny.':'raha nisy fanovana voatahiry teo aloha.')+'</p></div></div>'+
+    '<p class="mut">Zava-dehibe: tsy sauvegarde amin’ny serveur na amin’ny fitaovana hafa ity. Raha ovaina na very ny navigateur, mety ho very koa ny angona. Sintomy matetika ny kopia JSON ary tehirizo amin’ny toerana hafa.</p>'+
+    '<div class="backup-actions"><button data-backup-download="1">⬇ Misintona kopia fiarovana</button><button class="secondary" data-backup-open="1">⇅ Sokafy ny Tahiry</button></div></section>';
   /* tatitra isan-taona */
   var knownYears={};knownYears[t.getFullYear()]=1;
   Object.keys(S.m||{}).forEach(function(k){var yy=parseInt(k.split("-")[0],10);if(yy>1900&&yy<3000)knownYears[yy]=1});
@@ -779,12 +788,12 @@ function renderDash(){
   }).join("");
   h+='</section>';
   document.getElementById("dash").innerHTML=h;
-  var pageTargets={upcoming:"dashUpcoming",month:"dashMonth",monthly:"dashMonthly",archives:"monthlyArchive",sorties:"sortieHistory",annual:"annualReport",territories:"dashTerritories",brothers:"dashBrothers"};
+  var pageTargets={upcoming:"dashUpcoming",month:"dashMonth",monthly:"dashMonthly",archives:"monthlyArchive",sorties:"sortieHistory",backup:"backupSafety",annual:"annualReport",territories:"dashTerritories",brothers:"dashBrothers"};
   if(dashPage==="home"){
     Object.keys(pageTargets).forEach(function(k){var el=document.getElementById(pageTargets[k]);if(el)el.style.display="none"});
   }else{
     var targets=pageTargets;
-    var names={upcoming:"Fanompoana manaraka",month:"Famintinana volana",monthly:"Tatitra isam-bolana",archives:"Fandaharana isam-bolana",sorties:"Tantaran’ny Sortie",annual:"Tatitra isan-taona",territories:"Faritany",brothers:"Rahalahy afaka mitarika"};
+    var names={upcoming:"Fanompoana manaraka",month:"Famintinana volana",monthly:"Tatitra isam-bolana",archives:"Fandaharana isam-bolana",sorties:"Tantaran’ny Sortie",backup:"Sauvegarde sy fiarovana",annual:"Tatitra isan-taona",territories:"Faritany",brothers:"Rahalahy afaka mitarika"};
     var target=document.getElementById(targets[dashPage]);
     Array.prototype.forEach.call(document.getElementById("dash").children,function(el){el.style.display=(el.classList.contains("dash-hero")||el===target)?"":"none"});
     var hero=document.querySelector("#dash .dash-hero");
@@ -856,6 +865,8 @@ document.addEventListener("click",function(e){
   if(a.page){dashPage=a.page;dashSortieMonth="";fm=null;renderDash();if(window.scrollTo)window.scrollTo(0,0);return}
   if(a.sortieMonth){dashSortieMonth=a.sortieMonth;renderDash();return}
   if(a.sortieBack){dashSortieMonth="";renderDash();return}
+  if(a.backupDownload){downloadBackup();return}
+  if(a.backupOpen){var io=document.getElementById("io"),iob=document.getElementById("iob"),opened=iob.getAttribute("aria-pressed")!=="true";iob.setAttribute("aria-pressed",opened);io.style.display=opened?"block":"none";return}
   if(a.openMonth){var parts=a.openMonth.split("-");Y=+parts[0];M=+parts[1]-1;setView("prog");return}
   if(a.a){
     if(a.a==="annualcsv"){downloadAnnualCsv();return}
@@ -883,13 +894,14 @@ document.getElementById("today").onclick=function(){var n=new Date();Y=n.getFull
 document.getElementById("rot").onclick=function(){rotated=!rotated;this.setAttribute("aria-pressed",rotated);layout()};
 document.getElementById("thm").onclick=function(){var k=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",k);document.documentElement.setAttribute("data-theme",k?"dark":"light")};
 document.getElementById("iob").onclick=function(){var p=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",p);document.getElementById("io").style.display=p?"block":"none"};
-document.getElementById("exp").onclick=function(){var t=document.getElementById("ta");t.value=JSON.stringify(S);t.focus();t.select()};
-document.getElementById("dljson").onclick=function(){
+function downloadBackup(){
   var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json;charset=utf-8"});
   var url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="fandaharam-panompoana-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
-};
+}
+document.getElementById("exp").onclick=function(){var t=document.getElementById("ta");t.value=JSON.stringify(S);t.focus();t.select()};
+document.getElementById("dljson").onclick=downloadBackup;
 document.getElementById("imp").onclick=function(){
   try{
     var o=JSON.parse(document.getElementById("ta").value);

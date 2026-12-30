@@ -1,5 +1,5 @@
 // Mandeha tsy misy aterineto: mitahiry kopia ny rakitra rehetra. Raha misy aterineto, maka ny kinova vaovao.
-const V = "fp-v18";
+const V = "fp-v19";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
