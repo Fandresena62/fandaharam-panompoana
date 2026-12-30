@@ -304,6 +304,15 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 .ma-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#edf1ff;font-size:18px}
 .month-archive-card>b{font-size:16px;color:var(--head)}.month-archive-card>small{font-size:12px;color:var(--mut)}
 .ma-stats{display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:var(--mut)}.ma-open{margin-top:auto;color:#4146ae;font-size:12px}
+
+.sortie-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.sortie-month-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:142px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);text-align:left;white-space:normal;cursor:pointer;transition:.15s}
+.sortie-month-card:hover{border-color:#8295bd;transform:translateY(-2px);box-shadow:0 8px 20px #142b4d12}
+.sortie-month-card b{font-size:16px;color:var(--head)}.sortie-month-card small{font-size:12px;color:var(--mut)}
+.sortie-entry{margin-top:10px;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.sortie-entry .se-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--head);font-weight:750}
+.sortie-entry .se-line{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:13px}.sortie-entry .se-line span{color:var(--mut)}
+.sortie-back{margin:0 0 12px;border:0;border-radius:10px;padding:9px 13px;background:#eef1f7;color:#233c5e;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body data-v="dash">
@@ -339,7 +348,7 @@ var HUE={alahady:275,alatsinainy:340,talata:215,alarobia:100,alakamisy:165,zoma:
 var COLS=["Daty","Andro","Ora","Toerana fihaonana","Faritany","Mpitarika"];
 var TITLE="FANDAHARAM-PANOMPOANA",CONG="Fiangonana Ambohitrarivo";
 var NOTE="Fanamarihana: Isaky ny Asabotsy voalohan’ny volana dia misy sortie amin’ny faritany lavitra, ary mitambatra ny andiam-pitory rehetra. Tonga alohan’ny ora fanombohana, ary raha misy fiovana dia ampahafantaro mialoha ny mpitarika.";
-var S={m:{}},view="dash",dashPage="home",rotated=false,fm=null,restoreV=null,now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+var S={m:{}},view="dash",dashPage="home",dashSortieMonth="",rotated=false,fm=null,restoreV=null,now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function escA(s){return esc(s).replace(/"/g,"&quot;")}
@@ -655,7 +664,7 @@ function renderDash(){
     '<button class="dash-link" data-page="month"><span class="dl-icon">📅</span><strong>Famintinana volana</strong><small>'+Object.keys(qdates).length+' andro voalahatra · '+qassigned+' fanendrena</small><span class="dl-go">Hijery antsipiriany →</span></button>'+
     '<button class="dash-link" data-page="monthly"><span class="dl-icon">📊</span><strong>Tatitra isam-bolana</strong><small>Fizaran’ny fitarihana sy fanamarinana</small><span class="dl-go">Hijery tatitra →</span></button>'+
     '<button class="dash-link" data-page="archives"><span class="dl-icon">🗂</span><strong>Fandaharana isam-bolana</strong><small>Volana rehetra efa voatahiry, sokafana tsirairay</small><span class="dl-go">Hijery ireo volana →</span></button>'+
-    '<button class="dash-link" data-page="sortieArchives"><span class="dl-icon">⭐</span><strong>Tantaran’ny Sortie</strong><small>Toerana nanaovana sortie isam-bolana</small><span class="dl-go">Hijery ny tantara →</span></button>'+
+    '<button class="dash-link" data-page="sorties"><span class="dl-icon">📍</span><strong>Tantaran’ny Sortie</strong><small>Toerana sy datin’ny sortie isam-bolana</small><span class="dl-go">Hijery ny tantara →</span></button>'+
     '<button class="dash-link" data-page="annual"><span class="dl-icon">📈</span><strong>Tatitra isan-taona</strong><small>Famintinana ny taona sy CSV / PDF</small><span class="dl-go">Hijery tatitra →</span></button>'+
     '<button class="dash-link" data-page="territories"><span class="dl-icon">📍</span><strong>Faritany</strong><small>'+S.cfg.fz.length+' faritany voafaritra</small><span class="dl-go">Hitantana →</span></button>'+
     '<button class="dash-link" data-page="brothers"><span class="dl-icon">👥</span><strong>Rahalahy afaka mitarika</strong><small>'+S.cfg.bro.length+' rahalahy ao anaty lisitra</small><span class="dl-go">Hitantana →</span></button>'+ '</div>';
@@ -710,16 +719,23 @@ function renderDash(){
     var total=md.rows.length,missing=Math.max(0,total-filled);
     return '<button class="month-archive-card" data-open-month="'+k+'"><span class="ma-icon">📅</span><b>'+esc(MG[mm]||k)+' '+yy+'</b><small>'+total+' fanompoana voalahatra</small><span class="ma-stats"><span>✓ '+filled+' voatendry</span><span>'+(missing?'○ '+missing+' mbola banga':'✓ Feno')+'</span></span><strong class="ma-open">Sokafy ny fandaharana →</strong></button>';
   }).join('')+'</div></section>';
-  /* tahirin’ny sortie isam-bolana: fanampiny, tsy manova ny tahirin’ny fandaharana */
-  var sortieKeys=savedKeys.filter(function(k){return (S.m[k].rows||[]).some(function(r){return !!r.s})});
-  h+='<section class="card" id="sortieArchive"><div class="hd"><h2>Tantaran’ny Sortie</h2><span class="cd">'+sortieKeys.length+' volana nisy sortie</span></div>';
-  h+='<p class="mut">Voatahiry eto ny daty sy ny toerana nanaovana sortie isam-bolana. Tsy soloina ny fandaharana tamin’ny volana lasa.</p>';
-  if(!sortieKeys.length)h+='<p class="mut">Mbola tsy misy sortie voarakitra ao amin’ny volana voatahiry.</p>';
-  h+='<div class="month-archive-grid">'+sortieKeys.map(function(k){
-    var pp=k.split("-"),yy=+pp[0],mm=+pp[1]-1,md=S.m[k],items=(md.rows||[]).filter(function(r){return !!r.s});
-    var detail=items.map(function(r){var date=cell(md,r,"daty"),place=cell(md,r,"faritany")||cell(md,r,"toerana fihaonana"),meet=cell(md,r,"toerana fihaonana"),leader=cell(md,r,"mpitarika");return '<div class="rl"><span><b>'+esc(date)+'</b> · '+esc(place||"Toerana tsy voalaza")+(meet&&meet!==place?'<small> · '+esc(meet)+'</small>':'')+'</span><b>'+esc(leader||"Tsy mbola voatendry")+'</b></div>'}).join('');
-    return '<div class="month-archive-card"><span class="ma-icon">⭐</span><b>'+esc(MG[mm]||k)+' '+yy+'</b><small>'+items.length+' sortie voarakitra</small>'+detail+'<button type="button" class="pri" data-open-month="'+k+'">Hijery ny fandaharana →</button></div>';
-  }).join('')+'</div></section>';
+  /* tantaran'ny sortie isam-bolana */
+  var sortieKeys=Object.keys(S.m||{}).filter(function(k){return /^\d{4}-\d{1,2}$/.test(k)&&S.m[k]&&Array.isArray(S.m[k].rows)&&S.m[k].rows.some(function(r){return !!r.s})}).sort(function(a,b){var aa=a.split("-").map(Number),bb=b.split("-").map(Number);return bb[0]-aa[0]||bb[1]-aa[1]});
+  h+='<section class="card" id="sortieHistory"><div class="hd"><h2>Tantaran’ny Sortie</h2><span class="cd">'+sortieKeys.length+' volana misy sortie</span></div>';
+  if(dashSortieMonth&&sortieKeys.indexOf(dashSortieMonth)>=0){
+    var sm=S.m[dashSortieMonth],sp=dashSortieMonth.split("-"),sy=+sp[0],smi=+sp[1]-1,sl=ci(sm,"mpitarika"),sf=ci(sm,"faritany"),sh=ci(sm,"ora"),st=ci(sm,"toerana fihaonana"),sd=ci(sm,"andro"),sortieRows=sm.rows.filter(function(r){return !!r.s});
+    h+='<button class="sortie-back" data-sortie-back="1">← Hiverina amin’ny volana rehetra</button><h3>'+esc(MG[smi]||dashSortieMonth)+' '+sy+'</h3><p class="mut">'+sortieRows.length+' sortie voarakitra tamin’ity volana ity.</p>';
+    sortieRows.forEach(function(r){var z=r.z&&fzOf(r.z),territory=z?((z.g?z.g+": ":"")+z.n):(sf>=0?String(r.c[sf]||""):"");
+      h+='<div class="sortie-entry"><div class="se-head"><span>'+esc(String(r.c[0]||"Daty tsy voalaza"))+' · '+esc(sd>=0?String(r.c[sd]||""):"")+'</span><span>'+esc(sh>=0?String(r.c[sh]||""):"")+'</span></div>'+
+        '<div class="se-line"><span>Faritany / toerana</span><b>'+esc(territory||"Tsy voalaza")+'</b></div>'+
+        (st>=0?'<div class="se-line"><span>Toerana fihaonana</span><b>'+esc(String(r.c[st]||"Tsy voalaza"))+'</b></div>':'')+
+        '<div class="se-line"><span>Mpitarika</span><b>'+esc(sl>=0?String(r.c[sl]||"Mbola tsy voatendry"):"Mbola tsy voatendry")+'</b></div></div>';
+    });
+  }else{
+    if(!sortieKeys.length)h+='<p class="mut">Mbola tsy misy sortie voatahiry. Rehefa asiana marika SORTIE ao amin’ny Programme ary voatahiry ilay volana, dia hiseho eto ny tantarany.</p>';
+    h+='<div class="sortie-history-grid">'+sortieKeys.map(function(k){var pp=k.split("-"),yy=+pp[0],mm=+pp[1]-1,rows=S.m[k].rows.filter(function(r){return !!r.s});return '<button class="sortie-month-card" data-sortie-month="'+k+'"><span class="ma-icon">📍</span><b>'+esc(MG[mm]||k)+' '+yy+'</b><small>'+rows.length+' sortie voarakitra</small><strong class="ma-open">Hijery ny toerana →</strong></button>'}).join("")+'</div>';
+  }
+  h+='</section>';
   /* tatitra isan-taona */
   var knownYears={};knownYears[t.getFullYear()]=1;
   Object.keys(S.m||{}).forEach(function(k){var yy=parseInt(k.split("-")[0],10);if(yy>1900&&yy<3000)knownYears[yy]=1});
@@ -763,12 +779,12 @@ function renderDash(){
   }).join("");
   h+='</section>';
   document.getElementById("dash").innerHTML=h;
-  var pageTargets={upcoming:"dashUpcoming",month:"dashMonth",monthly:"dashMonthly",archives:"monthlyArchive",sortieArchives:"sortieArchive",annual:"annualReport",territories:"dashTerritories",brothers:"dashBrothers"};
+  var pageTargets={upcoming:"dashUpcoming",month:"dashMonth",monthly:"dashMonthly",archives:"monthlyArchive",sorties:"sortieHistory",annual:"annualReport",territories:"dashTerritories",brothers:"dashBrothers"};
   if(dashPage==="home"){
     Object.keys(pageTargets).forEach(function(k){var el=document.getElementById(pageTargets[k]);if(el)el.style.display="none"});
   }else{
     var targets=pageTargets;
-    var names={upcoming:"Fanompoana manaraka",month:"Famintinana volana",monthly:"Tatitra isam-bolana",archives:"Fandaharana isam-bolana",sortieArchives:"Tantaran’ny Sortie",annual:"Tatitra isan-taona",territories:"Faritany",brothers:"Rahalahy afaka mitarika"};
+    var names={upcoming:"Fanompoana manaraka",month:"Famintinana volana",monthly:"Tatitra isam-bolana",archives:"Fandaharana isam-bolana",sorties:"Tantaran’ny Sortie",annual:"Tatitra isan-taona",territories:"Faritany",brothers:"Rahalahy afaka mitarika"};
     var target=document.getElementById(targets[dashPage]);
     Array.prototype.forEach.call(document.getElementById("dash").children,function(el){el.style.display=(el.classList.contains("dash-hero")||el===target)?"":"none"});
     var hero=document.querySelector("#dash .dash-hero");
@@ -837,7 +853,9 @@ var rsArm=0;
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;var a=b.dataset;
   if(a.v){setView(a.v);return}
-  if(a.page){dashPage=a.page;fm=null;renderDash();if(window.scrollTo)window.scrollTo(0,0);return}
+  if(a.page){dashPage=a.page;dashSortieMonth="";fm=null;renderDash();if(window.scrollTo)window.scrollTo(0,0);return}
+  if(a.sortieMonth){dashSortieMonth=a.sortieMonth;renderDash();return}
+  if(a.sortieBack){dashSortieMonth="";renderDash();return}
   if(a.openMonth){var parts=a.openMonth.split("-");Y=+parts[0];M=+parts[1]-1;setView("prog");return}
   if(a.a){
     if(a.a==="annualcsv"){downloadAnnualCsv();return}
