@@ -260,6 +260,32 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
   body.annual-print #annualReport .annual-leaders{break-inside:avoid!important;page-break-inside:avoid!important}
 }
 
+
+/* ---------- Dashboard modernisé, inspiré du modèle fourni ---------- */
+#dash{max-width:1180px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;padding:8px 0 28px}
+#dash>.dash-hero,#dash>.dash-kpis,#dash>#annualReport{grid-column:1/-1}
+#dash>section.card{margin:0;min-width:0;padding:20px 21px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px #142b4d0c;border:1px solid #e0e6ef}
+#dash>.dash-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:130px;margin:0 0 2px;padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#0d1b34,#172f56 58%,#344e82);box-shadow:0 15px 35px #10274424;text-align:left;color:#fff}
+#dash>.dash-hero h1{font-size:clamp(24px,3vw,32px);letter-spacing:.01em;color:#fff}
+#dash>.dash-hero p{color:#d8e3f3;font-size:14px;margin-top:5px}
+.dash-eyebrow{display:block;margin-bottom:7px;color:#b8c9e5;font-size:10px;font-weight:800;letter-spacing:2px}
+.dash-date{display:flex;flex-direction:column;gap:4px;text-align:right;color:#fff;white-space:nowrap}.dash-date b{font-size:16px}.dash-date span{font-size:13px;color:#d6e0ef}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash-kpi{min-width:0;padding:16px 17px;border:1px solid #e0e7f0;border-radius:16px;background:linear-gradient(145deg,#fff,#f6f8fc);box-shadow:0 6px 18px #142b4d09}
+.dash-kpi span{display:block;min-height:34px;color:#61718a;font-size:12px;line-height:1.35}.dash-kpi b{display:block;margin:5px 0 2px;color:#18365d;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.dash-kpi small{color:#8793a5;font-size:11px}
+#dash>section.card h2{color:#1b3556;font-size:16px;font-weight:750}
+#dash .cd{background:#edf3fb;border:1px solid #dce7f5;color:#244a75}
+#dash .svc{border-color:#e6ebf2}
+#dash .svc .tm{color:#1b3c64}
+#dash .dash-leader-chart{margin-top:13px;padding-top:12px}
+.dash-bar-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(70px,2fr) 22px;gap:10px;align-items:center;margin-top:9px;font-size:13px}
+.dash-bar-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#53647b}.dash-bar-row>b{text-align:right;color:#18365d}
+.dash-bar-track{height:8px;border-radius:99px;background:#edf1f7;overflow:hidden}.dash-bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4b4bd0,#8985ef)}
+#dash .item{border-color:#e8edf3}#dash .item .ih b{color:#203b5c}
+#dash .annual-kpi{border-radius:12px}
+@media(max-width:760px){#dash{grid-template-columns:1fr;gap:12px;padding-top:4px}#dash>.dash-hero,#dash>.dash-kpis,#dash>#annualReport{grid-column:1}#dash>.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#dash>.dash-hero{padding:20px;min-height:115px}#dash>section.card{padding:16px}}
+@media(max-width:420px){.dash-kpi{padding:12px}.dash-kpi span{font-size:11px}.dash-kpi b{font-size:25px}.dash-date span{white-space:normal;max-width:110px}}
+
 </style>
 </head>
 <body data-v="dash">
@@ -602,7 +628,10 @@ function downloadAnnualCsv(){
 function renderDash(){
   var t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),u=upcoming(),h="";
   if(storageWarning)h+='<section class="card" style="border-color:#b33b35;color:#9b302b"><b>Fampitandremana:</b> Tsy azo antoka fa voatahiry ny fanovana farany. Misintona kopia JSON ary jereo ny toerana fitahirizana.</section>';
-  h+='<header><h1>'+TITLE+'</h1><p>'+CONG+'</p><p>'+DN[td.getDay()]+' '+td.getDate()+' '+MG[td.getMonth()]+' '+td.getFullYear()+'</p></header>';
+  h+='<header class="dash-hero"><div><span class="dash-eyebrow">FANDAHARAM-PANOMPOANA</span><h1>'+TITLE+'</h1><p>'+CONG+'</p></div><div class="dash-date"><b>'+DN[td.getDay()]+'</b><span>'+td.getDate()+' '+MG[td.getMonth()]+' '+td.getFullYear()+'</span></div></header>';
+  var quick=monthData(t.getFullYear(),t.getMonth()), qli=ci(quick,"mpitarika"), qdates={}, qassigned=0, qleaders={};
+  quick.rows.forEach(function(r){qdates[r.c[0]]=1;var qn=qli>=0?String(r.c[qli]||"").trim():"";if(qn){qassigned++;qleaders[qn]=1}});
+  h+='<div class="dash-kpis"><div class="dash-kpi"><span>Andro fanompoana amin’ity volana ity</span><b>'+Object.keys(qdates).length+'</b><small>Voalahatra</small></div><div class="dash-kpi"><span>Fanendrena mpitarika</span><b>'+qassigned+'</b><small>Voarakitra amin’ity volana ity</small></div><div class="dash-kpi"><span>Mpitarika nandray anjara</span><b>'+Object.keys(qleaders).length+'</b><small>Olona samihafa</small></div><div class="dash-kpi"><span>Faritany voafaritra</span><b>'+S.cfg.fz.length+'</b><small>Ao amin’ny fandaharana</small></div></div>';
   /* fanompoana manaraka */
   h+='<section class="card"><h2>Fanompoana manaraka</h2>';
   if(u){
@@ -639,7 +668,7 @@ function renderDash(){
   h+='<section class="card"><div class="hd"><h2>Tatitra isam-bolana</h2><span class="cd">'+MG[t.getMonth()]+'</span></div>'+
     '<div class="rl"><span>Mpitarika nandray anjara</span><b>'+ranked.length+'</b></div>'+
     '<div class="rl"><span>Fanendrena voarakitra</span><b>'+Object.keys(tally).reduce(function(a,n){return a+tally[n]},0)+'</b></div>';
-  if(ranked.length)h+='<div class="svc"><b>Isan’ny fitarihana</b>'+ranked.map(function(x){return '<div class="rl"><span>'+esc(x.n)+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>';
+  if(ranked.length){var maxLead=Math.max.apply(null,ranked.map(function(x){return x.c}));h+='<div class="svc dash-leader-chart"><b>Isan’ny fitarihana</b>'+ranked.map(function(x){return '<div class="dash-bar-row"><span>'+esc(x.n)+'</span><div class="dash-bar-track"><i style="width:'+Math.round(x.c/maxLead*100)+'%"></i></div><b>'+x.c+'</b></div>'}).join('')+'</div>';}
   else h+='<p class="mut">Mbola tsy misy mpitarika voatendry amin’ity volana ity.</p>';
   if(clashRows.length)h+='<div class="svc"><b class="warn">Jereo ny mety ho fifanindriana</b>'+clashRows.map(function(x){var nm=ranked.filter(function(q){return q.n.toLowerCase()==x.leader})[0];return '<div class="rl"><span>'+esc(x.date)+' · '+esc(nm?nm.n:x.leader)+'</span><b>'+x.count+'×</b></div>'}).join('')+'<p class="mut">Fanendrena olona iray mihoatra ny indray mandeha amin’ny daty iray ireo. Hamarino raha tena fifanindriana.</p></div>';
   else h+='<div class="svc"><span class="mut">Tsy nahitana mpitarika voatendry imbetsaka amin’ny daty iray.</span></div>';
