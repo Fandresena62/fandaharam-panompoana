@@ -85,3 +85,16 @@ ENDRIKA FANONTANA VAOVAO (fp-v11)
 ---------------------------------
   Lohateny manga maizina misy tsipika volamena sy ny volana ao anaty boribory volamena, tabilao misy lohateny manga,
   andalana mifandimby loko, SORTIE misy marika mena, fanamarihana misy tsipika volamena ary daty fanontana any ambany.
+
+FANAVAOZANA PREMIUM (fp-v13)
+----------------------------
+  - Nohatsaraina ny endrika: loko manga lalina sy volamena, karatra madio, aloka malefaka,
+    bokotra mirindra ary fanatsarana ny fampisehoana amin'ny finday.
+  - Ny angona fp2 dia mbola ampiasaina (tsy novaina ny rafitra fototra sy ny anaran'ny key).
+  - Isaky ny mitahiry dia tehirizina koa ny kopia farany teo aloha ao amin'ny localStorage key fp2-backup.
+  - Rehefa mampiditra JSON dia hamarinina aloha ny rafitra, ary angatahina ny fanamafisana;
+    atao kopia fiarovana ny angona teo aloha alohan'ny hanoloana azy.
+  - Nohavaozina ho fp-v13 ny cache service worker mba hahazoana ny kinova vaovao.
+  - Torohevitra: alohan'ny hametrahana kinova vaovao, ampiasao hatrany ny ⇅ Tahiry > Haka ny angona
+    ary tehirizo any ivelany ilay kopia. Mbola localStorage eo amin'ilay fitaovana ihany ny angona;
+    tsy midika ho sauvegarde amin'ny server na fampifanarahana amin'ny fitaovana hafa izany.
