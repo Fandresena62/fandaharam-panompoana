@@ -387,7 +387,7 @@ function ed(attr,txt){return '<span class="e" contenteditable="true" '+attr+'>'+
 
 function leaderCell(r,ri,v){
   var z=r.z?fzOf(r.z):null,names=[];
-  (z&&z.b.length?z.b.map(bname):S.cfg.bro.map(function(b){return b.n})).forEach(function(n){if(n&&names.indexOf(n)<0)names.push(n)});
+  (z&&Array.isArray(z.b)?z.b.map(bname):[]).forEach(function(n){if(n&&names.indexOf(n)<0)names.push(n)});
   var cur=String(v||"").trim(),o='<option value="">(Foana)</option>';
   if(cur&&names.indexOf(cur)<0)names.unshift(cur);
   o+=names.map(function(n){return '<option value="'+escA(n)+'"'+(n==cur?' selected':'')+'>'+esc(n)+'</option>'}).join("");
@@ -502,50 +502,46 @@ function layout(){
 }
 function autoAssign(){
   var d=D(),lc=ci(d,"mpitarika");if(lc<0)return 0;
-  var total={},weekday={},lastAt={},sameDate={},n=0;
-  var currentKey=key(Y,M);
+  var total={},opportunities={},weekday={},lastAt={},sameDate={},n=0;
+  var currentKey=key(Y,M),months={};
   function dateOf(monthKey,row){
     var p=String(monthKey).split("-"),yy=+p[0],mm=+p[1]-1,dd=parseInt(String(row.c[0]||""),10);
     if(!yy||mm<0||mm>11||!dd)return null;
     var dt=new Date(yy,mm,dd);return isNaN(+dt)?null:dt;
   }
-  function addExisting(monthKey,md){
-    var li=ci(md,"mpitarika");if(li<0)return;
-    md.rows.forEach(function(r){
-      var nm=String(r.c[li]||"").trim(),dt=dateOf(monthKey,r);if(!nm||!dt)return;
-      var k=nm.toLocaleLowerCase(),wd=dt.getDay(),stamp=+dt,dk=String(stamp);
-      total[k]=(total[k]||0)+1;
-      weekday[k]=weekday[k]||{};weekday[k][wd]=(weekday[k][wd]||0)+1;
-      if(lastAt[k]===undefined||stamp>lastAt[k])lastAt[k]=stamp;
-      sameDate[dk]=sameDate[dk]||{};sameDate[dk][k]=1;
+  function eligibleNames(row){var z=row.z&&fzOf(row.z);if(!z||!Array.isArray(z.b))return [];return z.b.map(bname).filter(Boolean)}
+  Object.keys(S.m||{}).forEach(function(mk){months[mk]=S.m[mk]});
+  months[currentKey]=d;
+  /* Kajiana ny isan'ny fotoana azon'ny tsirairay itarihana, fa tsy ny fitarihana fotsiny. */
+  Object.keys(months).forEach(function(mk){var md=months[mk],li=ci(md,"mpitarika");if(li<0)return;
+    md.rows.forEach(function(r){var names=eligibleNames(r),dt=dateOf(mk,r);if(!dt)return;
+      names.forEach(function(nm){var k=nm.toLocaleLowerCase();opportunities[k]=(opportunities[k]||0)+1});
+      var nm=String(r.c[li]||"").trim(),k=nm.toLocaleLowerCase();
+      if(nm&&names.some(function(x){return x.toLocaleLowerCase()===k})){
+        total[k]=(total[k]||0)+1;weekday[k]=weekday[k]||{};weekday[k][dt.getDay()]=(weekday[k][dt.getDay()]||0)+1;
+        if(lastAt[k]===undefined||+dt>lastAt[k])lastAt[k]=+dt;
+        var dk=String(+dt);sameDate[dk]=sameDate[dk]||{};sameDate[dk][k]=1;
+      }
     });
-  }
-  Object.keys(S.m||{}).forEach(function(mk){if(mk!==currentKey)addExisting(mk,S.m[mk]);});
-  addExisting(currentKey,d);
-  function rowDate(r){return dateOf(currentKey,r)}
+  });
   d.rows.forEach(function(r){
     if(String(r.c[lc]||"").trim())return;
-    var z=r.z&&fzOf(r.z),dt=rowDate(r);if(!z||!dt)return;
+    var dt=dateOf(currentKey,r),names=eligibleNames(r);if(!dt||!names.length)return;
     var stamp=+dt,wd=dt.getDay(),dk=String(stamp),candidates=[];
-    z.b.map(bname).filter(Boolean).forEach(function(nm){
-      var k=nm.toLocaleLowerCase();if((sameDate[dk]||{})[k])return;
+    names.forEach(function(nm){var k=nm.toLocaleLowerCase();if((sameDate[dk]||{})[k])return;
       var recent=lastAt[k]===undefined?999:Math.abs(stamp-lastAt[k])/86400000;
-      var wdCount=(weekday[k]||{})[wd]||0;
-      /* Ny fitambarany sy ny isan'ny andro mitovy no ampifandanjaina.
-         Omena lanja ambony kokoa ny tsy mbola nitarika tamin'io andro io;
-         mbola misy sazy koa raha nitarika tao anatin'ny 14 andro. */
-      var score=(total[k]||0)*12+wdCount*30+(recent<=14?(15-recent)*2:0);
+      var wdCount=(weekday[k]||{})[wd]||0,opp=Math.max(1,opportunities[k]||1),assigned=total[k]||0;
+      /* Ampitahaina amin'ny fahafahana mitarika ny isan'ny fanendrena; sazy fanampiny amin'ny andro miverimberina. */
+      var score=((assigned+1)/opp)*1000+wdCount*45+(recent<=14?(15-recent)*3:0);
       candidates.push({name:nm,key:k,score:score,last:lastAt[k]===undefined?0:lastAt[k]});
     });
     if(!candidates.length)return;
     candidates.sort(function(a,b){return a.score-b.score||a.last-b.last||a.name.localeCompare(b.name)});
-    var chosen=candidates[0],k2=chosen.key;
-    r.c[lc]=chosen.name;
+    var chosen=candidates[0],k2=chosen.key;r.c[lc]=chosen.name;
     total[k2]=(total[k2]||0)+1;weekday[k2]=weekday[k2]||{};weekday[k2][wd]=(weekday[k2][wd]||0)+1;
     lastAt[k2]=stamp;sameDate[dk]=sameDate[dk]||{};sameDate[dk][k2]=1;n++;
   });
-  if(n)save();
-  return n;
+  if(n)save();return n;
 }
 
 /* ---------- Fandraisana ---------- */
