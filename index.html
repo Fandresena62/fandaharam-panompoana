@@ -502,22 +502,47 @@ function layout(){
 }
 function autoAssign(){
   var d=D(),lc=ci(d,"mpitarika");if(lc<0)return 0;
-  var cnt={},byDate={},days={},last={},n=0;
-  function dn(r){var x=parseInt(r.c[0],10);return isNaN(x)?0:x}
-  d.rows.forEach(function(r){var v=String(r.c[lc]||"").trim().toLowerCase();if(!v)return;cnt[v]=(cnt[v]||0)+1;(byDate[r.c[0]]=byDate[r.c[0]]||{})[v]=1;(days[v]=days[v]||[]).push(dn(r))});
+  var total={},weekday={},lastAt={},sameDate={},n=0;
+  var currentKey=key(Y,M);
+  function dateOf(monthKey,row){
+    var p=String(monthKey).split("-"),yy=+p[0],mm=+p[1]-1,dd=parseInt(String(row.c[0]||""),10);
+    if(!yy||mm<0||mm>11||!dd)return null;
+    var dt=new Date(yy,mm,dd);return isNaN(+dt)?null:dt;
+  }
+  function addExisting(monthKey,md){
+    var li=ci(md,"mpitarika");if(li<0)return;
+    md.rows.forEach(function(r){
+      var nm=String(r.c[li]||"").trim(),dt=dateOf(monthKey,r);if(!nm||!dt)return;
+      var k=nm.toLocaleLowerCase(),wd=dt.getDay(),stamp=+dt,dk=String(stamp);
+      total[k]=(total[k]||0)+1;
+      weekday[k]=weekday[k]||{};weekday[k][wd]=(weekday[k][wd]||0)+1;
+      if(lastAt[k]===undefined||stamp>lastAt[k])lastAt[k]=stamp;
+      sameDate[dk]=sameDate[dk]||{};sameDate[dk][k]=1;
+    });
+  }
+  Object.keys(S.m||{}).forEach(function(mk){if(mk!==currentKey)addExisting(mk,S.m[mk]);});
+  addExisting(currentKey,d);
+  function rowDate(r){return dateOf(currentKey,r)}
   d.rows.forEach(function(r){
-    var cur=String(r.c[lc]||"").trim().toLowerCase();
-    if(cur){if(r.z)last[r.z]=cur;return}
-    var z=r.z&&fzOf(r.z);if(!z)return;
-    var best=null,bs=1e9,day=dn(r);
+    if(String(r.c[lc]||"").trim())return;
+    var z=r.z&&fzOf(r.z),dt=rowDate(r);if(!z||!dt)return;
+    var stamp=+dt,wd=dt.getDay(),dk=String(stamp),candidates=[];
     z.b.map(bname).filter(Boolean).forEach(function(nm){
-      var k=nm.toLowerCase();if((byDate[r.c[0]]||{})[k])return;
-      var md=99;(days[k]||[]).forEach(function(x){md=Math.min(md,Math.abs(x-day))});
-      /* mizara ho mitovy ny isa; manafay ny mpitarika efa nitarika tato ho ato (ao anatin'ny 14 andro, aloha na aoriana) */
-      var sc=(cnt[k]||0)*10+(md<=14?(15-md)*1.5:0)+(last[r.z]==k?4:0);
-      if(sc<bs){bs=sc;best=nm}});
-    if(!best)return;
-    var k2=best.toLowerCase();r.c[lc]=best;cnt[k2]=(cnt[k2]||0)+1;(byDate[r.c[0]]=byDate[r.c[0]]||{})[k2]=1;(days[k2]=days[k2]||[]).push(day);last[r.z]=k2;n++;
+      var k=nm.toLocaleLowerCase();if((sameDate[dk]||{})[k])return;
+      var recent=lastAt[k]===undefined?999:Math.abs(stamp-lastAt[k])/86400000;
+      var wdCount=(weekday[k]||{})[wd]||0;
+      /* Ny fitambarany sy ny isan'ny andro mitovy no ampifandanjaina.
+         Omena lanja ambony kokoa ny tsy mbola nitarika tamin'io andro io;
+         mbola misy sazy koa raha nitarika tao anatin'ny 14 andro. */
+      var score=(total[k]||0)*12+wdCount*30+(recent<=14?(15-recent)*2:0);
+      candidates.push({name:nm,key:k,score:score,last:lastAt[k]===undefined?0:lastAt[k]});
+    });
+    if(!candidates.length)return;
+    candidates.sort(function(a,b){return a.score-b.score||a.last-b.last||a.name.localeCompare(b.name)});
+    var chosen=candidates[0],k2=chosen.key;
+    r.c[lc]=chosen.name;
+    total[k2]=(total[k2]||0)+1;weekday[k2]=weekday[k2]||{};weekday[k2][wd]=(weekday[k2][wd]||0)+1;
+    lastAt[k2]=stamp;sameDate[dk]=sameDate[dk]||{};sameDate[dk][k2]=1;n++;
   });
   if(n)save();
   return n;

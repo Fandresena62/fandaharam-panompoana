@@ -98,3 +98,13 @@ FANAVAOZANA PREMIUM (fp-v13)
   - Torohevitra: alohan'ny hametrahana kinova vaovao, ampiasao hatrany ny ⇅ Tahiry > Haka ny angona
     ary tehirizo any ivelany ilay kopia. Mbola localStorage eo amin'ilay fitaovana ihany ny angona;
     tsy midika ho sauvegarde amin'ny server na fampifanarahana amin'ny fitaovana hafa izany.
+
+
+FANAVAOZANA FIZARANA MPITARIKA (fp-v18)
+--------------------------------------
+  - Ny fizarana mandeha ho azy dia mijery ny tantaran'ny volana voatahiry rehetra, fa tsy ny volana ankehitriny ihany.
+  - Miezaka mizara ara-drariny ny fitarihana amin'ny ankapobeny sy amin'ny andro mitovy (ohatra: Talata),
+    ka tsy tokony hifikitra amin'ny rahalahy iray foana ny Talata raha misy rahalahy hafa afaka mitarika.
+  - Mbola hajaina ny lisitry ny rahalahy afaka mitarika isaky ny faritany, ny mpitarika efa voasoratra,
+    ary ny fisorohana olona iray tsy hitarika indroa amin'ny daty iray.
+  - Nohavaozina ho fp-v18 ny cache service worker.
