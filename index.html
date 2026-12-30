@@ -644,6 +644,15 @@ function annualStats(year){
   out.leaders=Object.keys(counts).map(function(name){return {name:name,count:counts[name]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name)});
   return out;
 }
+function downloadMonthlyCsv(){
+  var now=new Date(),d=monthData(now.getFullYear(),now.getMonth());
+  function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var headers=["Daty","Andro","Ora","Faritany","Toerana fihaonana","Mpitarika","Sortie"];
+  var rows=d.rows.map(function(r){return [cell(d,r,"daty")||String(r.c[0]||""),cell(d,r,"andro"),cell(d,r,"ora"),cell(d,r,"faritany"),cell(d,r,"toerana fihaonana"),cell(d,r,"mpitarika"),r.s?"Eny":"Tsia"]});
+  var csv="\ufeff"+[headers].concat(rows).map(function(r){return r.map(q).join(";")}).join("\r\n");
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="tatitra-isam-bolana-"+(now.getFullYear())+"-"+String(now.getMonth()+1).padStart(2,"0")+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
 function downloadAnnualCsv(){
   var year=window.reportYear||new Date().getFullYear(),a=annualStats(year);
   function q(v){return '"'+String(v).replace(/"/g,'""')+'"'}
@@ -705,7 +714,7 @@ function renderDash(){
   var ranked=Object.keys(tally).map(function(n){return {n:n,c:tally[n]}}).sort(function(a,b){return b.c-a.c||a.n.localeCompare(b.n)});
   h+='<section class="card" id="dashMonthly"><div class="hd"><h2>Tatitra isam-bolana</h2><span class="cd">'+MG[t.getMonth()]+'</span></div>'+
     '<div class="rl"><span>Mpitarika nandray anjara</span><b>'+ranked.length+'</b></div>'+
-    '<div class="rl"><span>Fanendrena voarakitra</span><b>'+Object.keys(tally).reduce(function(a,n){return a+tally[n]},0)+'</b></div>';
+    '<div class="rl"><span>Fanendrena voarakitra</span><b>'+Object.keys(tally).reduce(function(a,n){return a+tally[n]},0)+'</b></div>'+'<div class="tools"><button type="button" data-a="monthlycsv">⬇ Misintona tatitra CSV</button></div>';
   if(ranked.length){var maxLead=Math.max.apply(null,ranked.map(function(x){return x.c}));h+='<div class="svc dash-leader-chart"><b>Isan’ny fitarihana</b>'+ranked.map(function(x){return '<div class="dash-bar-row"><span>'+esc(x.n)+'</span><div class="dash-bar-track"><i style="width:'+Math.round(x.c/maxLead*100)+'%"></i></div><b>'+x.c+'</b></div>'}).join('')+'</div>';}
   else h+='<p class="mut">Mbola tsy misy mpitarika voatendry amin’ity volana ity.</p>';
   if(clashRows.length)h+='<div class="svc"><b class="warn">Jereo ny mety ho fifanindriana</b>'+clashRows.map(function(x){var nm=ranked.filter(function(q){return q.n.toLowerCase()==x.leader})[0];return '<div class="rl"><span>'+esc(x.date)+' · '+esc(nm?nm.n:x.leader)+'</span><b>'+x.count+'×</b></div>'}).join('')+'<p class="mut">Fanendrena olona iray mihoatra ny indray mandeha amin’ny daty iray ireo. Hamarino raha tena fifanindriana.</p></div>';
@@ -870,6 +879,7 @@ document.addEventListener("click",function(e){
   if(a.openMonth){var parts=a.openMonth.split("-");Y=+parts[0];M=+parts[1]-1;setView("prog");return}
   if(a.a){
     if(a.a==="annualcsv"){downloadAnnualCsv();return}
+    if(a.a==="monthlycsv"){downloadMonthlyCsv();return}
     if(a.a==="annualprint"){document.body.classList.add("annual-print");var oldTitle=document.title;document.title="Tatitra isan-taona "+(window.reportYear||new Date().getFullYear());window.print();setTimeout(function(){document.body.classList.remove("annual-print");document.title=oldTitle},700);return}
     act(a.a,a.id);return
   }
