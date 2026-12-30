@@ -201,6 +201,65 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 @media print{body.annual-print #dash{display:block!important}body.annual-print #stage,body.annual-print #mbar,body.annual-print .hint{display:none!important}body.annual-print #dash>header,body.annual-print #dash>section:not(#annualReport){display:none!important}body.annual-print #annualReport{display:block!important;max-width:none;margin:0;padding:0}body.annual-print #annualReport .report-controls{display:none!important}body.annual-print #annualReport .annual-table{width:100%;font-size:11px}}
 
+
+/* ---------- Tatitra sy impression PDF: fanatsarana v17 ---------- */
+.annual-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.annual-kpi{min-width:0;padding:12px 13px;border:1px solid #dce5f0;border-radius:12px;background:linear-gradient(145deg,#f8fafd,#edf3fa)}
+.annual-kpi span{display:block;color:#5d6e85;font-size:12px;line-height:1.3;min-height:31px}
+.annual-kpi b{display:block;margin-top:4px;color:#17365c;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
+.annual-section-title{margin:16px 0 7px;color:#19395f;font-size:14px;font-weight:800;letter-spacing:.02em}
+.annual-table{width:100%;border-collapse:collapse;border-radius:10px;overflow:hidden}
+.annual-table th,.annual-table td{padding:8px 10px;border-bottom:1px solid #dce3ed;text-align:right;font-variant-numeric:tabular-nums}
+.annual-table th:first-child,.annual-table td:first-child{text-align:left}
+.annual-table thead th{background:#17365c;color:#fff;font-size:11px;letter-spacing:.05em}
+.annual-table tbody tr:nth-child(even){background:#f5f7fa}
+.annual-table tfoot th{background:#eaf0f7;color:#18365d;font-weight:800;border-top:2px solid #c69a48}
+.annual-leader-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.annual-leader-table th,.annual-leader-table td{padding:6px 9px;border-bottom:1px solid #e1e7ef;text-align:left}
+.annual-leader-table th:last-child,.annual-leader-table td:last-child{text-align:right}
+.annual-leader-table thead th{background:#edf2f8;color:#284767;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.annual-footnote{margin-top:13px;padding-top:8px;border-top:1px solid #dce3ed;color:#69788e;font-size:10.5px}
+@media(max-width:700px){.annual-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.annual-kpi b{font-size:22px}}
+@media print{
+  @page{size:A4 portrait;margin:8mm 9mm}
+  html,body{background:#fff!important;color:#17243a!important}
+  body{padding:0!important;font-size:11.5px!important;line-height:1.25!important;letter-spacing:0!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  /* Programme: pejy madio, lohateny mazava ary tabilao mirindra */
+  .sh{border:1px solid #cbd5e2!important;border-radius:8px!important;box-shadow:none!important;overflow:visible!important}
+  .sh header{padding:10px 14px 9px!important;background:#17365c!important;border-bottom:4px solid #c69a48!important}
+  .sh h1{font-size:21px!important;letter-spacing:2px!important;color:#fff!important}
+  .sh header p{font-size:11px!important;color:#e8eef7!important;opacity:1!important;margin-top:3px!important}
+  .sh header p.mo{margin-top:6px!important;font-size:14px!important;color:#17365c!important}
+  .sh header p.mo .e{padding:2px 17px!important;background:#e8bd70!important;color:#17243a!important;font-size:14px!important}
+  table{font-size:11px!important}
+  #sheet table th{font-size:9.5px!important;letter-spacing:.65px!important;padding:7px 4px!important}
+  #sheet table td{font-size:10.5px!important;padding:5px 4px!important;line-height:1.2!important}
+  #sheet table td.d{font-size:10.5px!important}
+  #sheet .note{font-size:10px!important;line-height:1.3!important;padding:8px 10px!important;border-left-width:4px!important}
+  #sheet .pf{font-size:9px!important;padding:5px!important}
+  #sheet tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  /* Tatitra isan-taona: pejy A4 tokana, tsy misy loko manjavozavo */
+  body.annual-print #dash{max-width:none!important;width:100%!important}
+  body.annual-print #annualReport{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+  body.annual-print #annualReport .hd{padding:0 0 9px!important;margin:0 0 10px!important;border-bottom:3px solid #c69a48!important}
+  body.annual-print #annualReport .hd h2{font-size:21px!important;color:#17365c!important}
+  body.annual-print #annualReport .cd{background:#edf2f8!important;color:#17365c!important;border:1px solid #d8e2ef!important}
+  body.annual-print #annualReport .annual-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:10px 0 12px!important}
+  body.annual-print #annualReport .annual-kpi{padding:8px 9px!important;border:1px solid #d5dfeb!important;border-radius:7px!important;background:#f4f7fb!important;break-inside:avoid!important}
+  body.annual-print #annualReport .annual-kpi span{font-size:9px!important;min-height:24px!important;color:#455a74!important}
+  body.annual-print #annualReport .annual-kpi b{font-size:19px!important;color:#17365c!important;margin-top:3px!important}
+  body.annual-print #annualReport .annual-section-title{font-size:11.5px!important;margin:10px 0 5px!important}
+  body.annual-print #annualReport .annual-table{font-size:10px!important;border:1px solid #d5dfeb!important}
+  body.annual-print #annualReport .annual-table th,body.annual-print #annualReport .annual-table td{padding:5px 8px!important;font-size:9.5px!important}
+  body.annual-print #annualReport .annual-leader-table{font-size:9.5px!important}
+  body.annual-print #annualReport .annual-leader-table th,body.annual-print #annualReport .annual-leader-table td{padding:4px 8px!important;font-size:9.5px!important}
+  body.annual-print #annualReport .annual-footnote{font-size:8.5px!important;margin-top:8px!important}
+  body.annual-print #annualReport .report-controls{display:none!important}
+  body.annual-print #annualReport .annual-table-wrap{overflow:visible!important}
+  body.annual-print #annualReport .annual-leaders{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+
 </style>
 </head>
 <body data-v="dash">
@@ -572,12 +631,15 @@ function renderDash(){
   var annual=annualStats(reportYear);
   h+='<section class="card" id="annualReport"><div class="hd"><h2>Tatitra isan-taona</h2><span class="cd">'+reportYear+'</span></div>'+
     '<div class="report-controls"><label for="annualYear">Taona:</label><select id="annualYear">'+reportYears.map(function(y){return '<option value="'+y+'"'+(y===reportYear?' selected':'')+'>'+y+'</option>'}).join('')+'</select><button type="button" data-a="annualcsv">⬇ CSV</button><button type="button" data-a="annualprint">🖨 PDF / Hanonta</button></div>'+
-    '<div class="rl"><span>Fanompoana voalahatra</span><b>'+annual.total+'</b></div>'+
-    '<div class="rl"><span>Fanendrena mpitarika</span><b>'+annual.assigned+'</b></div>'+
-    '<div class="rl"><span>Mbola tsy voatendry</span><b>'+(annual.total-annual.assigned)+'</b></div>'+
-    '<div class="rl"><span>Mpitarika samihafa</span><b>'+annual.leaders.length+'</b></div>'+
+    '<div class="annual-kpis">'+
+      '<div class="annual-kpi"><span>Fanompoana voalahatra</span><b>'+annual.total+'</b></div>'+
+      '<div class="annual-kpi"><span>Fanendrena mpitarika</span><b>'+annual.assigned+'</b></div>'+
+      '<div class="annual-kpi"><span>Mbola tsy voatendry</span><b>'+(annual.total-annual.assigned)+'</b></div>'+
+      '<div class="annual-kpi"><span>Mpitarika samihafa</span><b>'+annual.leaders.length+'</b></div>'+
+    '</div>'+
+    '<div class="annual-section-title">Famintinana isam-bolana</div>'+
     '<div class="annual-table-wrap"><table class="annual-table"><thead><tr><th>Volana</th><th>Fanompoana</th><th>Voatendry</th><th>Tsy voatendry</th></tr></thead><tbody>'+annual.months.map(function(x){return '<tr><td>'+x.name+'</td><td>'+x.total+'</td><td>'+x.assigned+'</td><td>'+(x.total-x.assigned)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><th>TOTALY</th><th>'+annual.total+'</th><th>'+annual.assigned+'</th><th>'+(annual.total-annual.assigned)+'</th></tr></tfoot></table></div>'+
-    (annual.leaders.length?'<div class="svc"><b>Isan’ny fitarihana isan’olona</b>'+annual.leaders.map(function(x){return '<div class="rl"><span>'+esc(x.name)+'</span><b>'+x.count+'</b></div>'}).join('')+'</div>':'<p class="mut">Tsy mbola misy mpitarika voatendry amin’ity taona ity.</p>')+'</section>';
+    (annual.leaders.length?'<div class="annual-leaders"><div class="annual-section-title">Isan’ny fitarihana isan’olona</div><table class="annual-leader-table"><thead><tr><th>Mpitarika</th><th>Isan’ny fitarihana</th></tr></thead><tbody>'+annual.leaders.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+x.count+'</b></td></tr>'}).join('')+'</tbody></table></div>':'<p class="mut">Tsy mbola misy mpitarika voatendry amin’ity taona ity.</p>')+'<div class="annual-footnote">Tatitra novokarina avy amin’ny fandaharam-panompoana voatahiry ao amin’ny application.</div></section>';
   /* faritany */
   h+='<section class="card"><div class="hd"><h2>Faritany</h2><button class="pri" data-a="addfz">＋ Faritany</button></div>';
   if(fm&&fm.k=="fz"&&!fm.id)h+=fzForm();
