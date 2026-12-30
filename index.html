@@ -521,6 +521,26 @@ function renderDash(){
     '<div class="rl"><span>Andro fanompoana</span><b>'+Object.keys(dates).length+'</b></div>'+
     '<div class="rl"><span>Mbola tsy misy mpitarika</span>'+(miss?'<span class="warn">'+miss+' andalana</span>':'<b>Feno daholo</b>')+'</div>'+
     '<div class="tools"><button class="pri" data-v="prog">📋 Hijery ny programme</button></div></section>';
+  /* tatitra sy fanamarinana isam-bolana */
+  var tally={}, clashes={}, clashRows=[];
+  if(lc>=0)cd2.rows.forEach(function(r){
+    var leader=String(r.c[lc]||"").trim(); if(!leader)return;
+    tally[leader]=(tally[leader]||0)+1;
+    var dk=String(r.c[0]||"").trim(),lk=leader.toLocaleLowerCase();
+    clashes[dk]=clashes[dk]||{}; clashes[dk][lk]=(clashes[dk][lk]||0)+1;
+  });
+  Object.keys(clashes).forEach(function(dk){Object.keys(clashes[dk]).forEach(function(lk){
+    if(clashes[dk][lk]>1)clashRows.push({date:dk,leader:lk,count:clashes[dk][lk]});
+  })});
+  var ranked=Object.keys(tally).map(function(n){return {n:n,c:tally[n]}}).sort(function(a,b){return b.c-a.c||a.n.localeCompare(b.n)});
+  h+='<section class="card"><div class="hd"><h2>Tatitra isam-bolana</h2><span class="cd">'+MG[t.getMonth()]+'</span></div>'+
+    '<div class="rl"><span>Mpitarika nandray anjara</span><b>'+ranked.length+'</b></div>'+
+    '<div class="rl"><span>Fanendrena voarakitra</span><b>'+Object.keys(tally).reduce(function(a,n){return a+tally[n]},0)+'</b></div>';
+  if(ranked.length)h+='<div class="svc"><b>Isan’ny fitarihana</b>'+ranked.map(function(x){return '<div class="rl"><span>'+esc(x.n)+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>';
+  else h+='<p class="mut">Mbola tsy misy mpitarika voatendry amin’ity volana ity.</p>';
+  if(clashRows.length)h+='<div class="svc"><b class="warn">Jereo ny mety ho fifanindriana</b>'+clashRows.map(function(x){var nm=ranked.filter(function(q){return q.n.toLowerCase()==x.leader})[0];return '<div class="rl"><span>'+esc(x.date)+' · '+esc(nm?nm.n:x.leader)+'</span><b>'+x.count+'×</b></div>'}).join('')+'<p class="mut">Fanendrena olona iray mihoatra ny indray mandeha amin’ny daty iray ireo. Hamarino raha tena fifanindriana.</p></div>';
+  else h+='<div class="svc"><span class="mut">Tsy nahitana mpitarika voatendry imbetsaka amin’ny daty iray.</span></div>';
+  h+='</section>';
   /* faritany */
   h+='<section class="card"><div class="hd"><h2>Faritany</h2><button class="pri" data-a="addfz">＋ Faritany</button></div>';
   if(fm&&fm.k=="fz"&&!fm.id)h+=fzForm();
