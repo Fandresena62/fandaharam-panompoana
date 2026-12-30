@@ -314,6 +314,40 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 .sortie-entry .se-line{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:13px}.sortie-entry .se-line span{color:var(--mut)}
 .sortie-back{margin:0 0 12px;border:0;border-radius:10px;padding:9px 13px;background:#eef1f7;color:#233c5e;font-weight:700;cursor:pointer}
 .backup-status{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--card);margin:12px 0}.backup-status .bs-icon{font-size:25px}.backup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.backup-actions button{border:0;border-radius:10px;padding:10px 14px;background:#263f80;color:#fff;font-weight:750;cursor:pointer}.backup-actions button.secondary{background:#edf1f7;color:#243b5c}
+
+/* ---------- Fanatsarana faha-4: fampiasana mora amin’ny finday ---------- */
+@media (max-width:760px){
+  body{padding:8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .bar{gap:6px;align-items:stretch}
+  .bar button{min-height:42px;padding:9px 12px;font-size:14px}
+  #lbl{flex:1 1 100%;order:-1;text-align:left;padding:5px 2px}
+  #dash{width:100%;max-width:100%}
+  #dash .dash-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{min-width:0}
+  .card .hd{align-items:flex-start;flex-wrap:wrap}
+  .form .fa button,.backup-actions button,.tools button{min-height:42px}
+  .report-controls{align-items:stretch}
+  .report-controls select,.report-controls button{min-height:42px;max-width:100%}
+  .annual-table-wrap,.stage{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .annual-table-wrap{border-radius:10px}
+  #io textarea{min-height:120px;font-size:14px}
+}
+@media (max-width:420px){
+  body{padding:6px}
+  .bar{gap:5px}
+  .bar button{flex:1 1 auto;padding:9px 10px}
+  #dash .dash-nav{gap:8px}
+  #dash .dash-link{min-height:116px;padding:12px}
+  .annual-kpi{padding:10px}
+  .annual-kpi span{min-height:0}
+  .annual-kpi b{font-size:21px}
+  .backup-actions{display:grid;grid-template-columns:1fr}
+  .backup-actions button{width:100%}
+  .toast{width:calc(100% - 24px);max-width:calc(100% - 24px);text-align:center}
+}
+/* Asehoy mazava ny focus sy ny singa azo kitihina */
+button,[role="button"],a{touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}button:active{transform:scale(.98)}}
 </style>
 </head>
 <body data-v="dash">
