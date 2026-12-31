@@ -618,7 +618,7 @@ function render(){
   document.getElementById("sheet").innerHTML=
    '<div class="sh"><header><h1>'+ed('data-f="t"',d.t)+'</h1><p>'+ed('data-f="ch"',d.ch)+'</p><p class="mo">'+ed('data-f="lb"',d.lb)+'</p></header>'+
    '<table><thead><tr>'+th+'<th class="act"></th></tr></thead><tbody>'+tr+'</tbody></table>'+
-   '<div class="note">'+ed('data-f="note"',d.note)+'</div><div class="pf">Nanontana tamin’ny '+new Date().toLocaleDateString("fr-FR")+'</div></div>'+
+   '<div class="note">'+ed('data-f="note"',d.note)+'</div><div class="pf"> '+new Date().toLocaleDateString("fr-FR")+'</div></div>'+
    '<div class="tools"><button id="ar">+ Andalana</button><button id="ac">+ Tsanganana</button><button id="aa">⚙ Zarao ho azy ny mpitarika</button><button id="rs">↺ Averina araka ny faritany</button></div>';
   layout();updUndo();
 }
