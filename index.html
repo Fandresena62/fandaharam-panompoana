@@ -348,6 +348,61 @@ td.dup .tn{background:#fff2d7;border-color:#e2bc68;color:#805819}
 /* Asehoy mazava ny focus sy ny singa azo kitihina */
 button,[role="button"],a{touch-action:manipulation}
 @media (prefers-reduced-motion:no-preference){button{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}button:active{transform:scale(.98)}}
+
+/* ---------- Fanatsarana impression: fandaharam-panompoana ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 8mm 9mm; }
+  body:not(.annual-print) {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+  }
+  body:not(.annual-print) #sheet {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  body:not(.annual-print) #sheet table {
+    width: 100% !important;
+    table-layout: auto !important;
+    font-size: 14.5px !important;
+  }
+  body:not(.annual-print) #sheet table th {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    padding: 10px 8px !important;
+    letter-spacing: .7px !important;
+    white-space: normal !important;
+  }
+  body:not(.annual-print) #sheet table td {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    padding: 8px 9px !important;
+    overflow-wrap: anywhere !important;
+  }
+  body:not(.annual-print) #sheet table td.d {
+    font-size: 14.5px !important;
+  }
+  body:not(.annual-print) #sheet .note {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    padding: 10px 13px !important;
+  }
+  body:not(.annual-print) #sheet .pf {
+    font-size: 11px !important;
+  }
+  body:not(.annual-print) #sheet .sh header {
+    padding: 13px 16px 11px !important;
+  }
+  body:not(.annual-print) #sheet .sh h1 {
+    font-size: 23px !important;
+  }
+  body:not(.annual-print) #sheet .sh header p {
+    font-size: 13px !important;
+  }
+  body:not(.annual-print) #sheet tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
 </style>
 </head>
 <body data-v="dash">
